@@ -298,7 +298,8 @@ professional_development:
     gpa: "4.0"
 
 certifications:
-  - name: "Data Analysis with Matplotlib, Pandas, and Scikit-Learn Python Libraries"
+  - &ucd_python_badge
+    name: "Data Analysis with Matplotlib, Pandas, and Scikit-Learn Python Libraries"
     issuer: UC Davis Continuing and Professional Education
     date: "2025-09-18"
     badge_url: assets/ucdavis_python_badge.png
@@ -308,6 +309,8 @@ certifications:
   - name: Biomedical Research; Research Administration; GCP Social and Behavioral Research
     issuer: CITI Program
     date: ""
+
+application_header_badge: *ucd_python_badge
 
 # Standalone projects separate from work/volunteer roles.
 # Add entries here as the pipeline grows.

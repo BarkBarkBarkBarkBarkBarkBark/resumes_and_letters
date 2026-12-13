@@ -24,6 +24,8 @@ def test_summer_profile_prioritizes_project_evidence(resume_sources):
     result = apply_profile(data, profiles[PROFILE])
     assert "UC Davis Biomedical Engineering M.S. student" in result["summary_text"]
     assert "Summer 2027" in result["summary_text"]
+    assert result["header_badge"]["badge_icon"] == "ucd_python_badge.png"
+    assert not result["certifications"]
     assert [project["id"] for project in result["projects"]] == [
         "neuroview", "hosaka_terminal", "talkbox", "neural_data_verification", "intan",
     ]
@@ -66,6 +68,9 @@ def test_canonical_letter_variants(monkeypatch, tmp_path, variant, first, second
     assert "[specific team, product, or engineering problem]" in letter
     assert letter.index(first) < letter.index(second)
     assert "Sincerely," in letter
+    assert '<img src="icons/ucd_python_badge.png"' in letter
+    assert 'width="80"' in letter
+    assert (tmp_path / "icons" / "ucd_python_badge.png").is_file()
 
 
 def test_letter_profile_defaults_with_custom_focus_and_project(monkeypatch, tmp_path):
@@ -93,6 +98,8 @@ def test_summer_cv_renders_as_two_selectable_pages(tmp_path, resume_sources):
     pdf = folder / "summer_cv.pdf"
     metadata = subprocess.check_output(["pdfinfo", str(pdf)], text=True)
     assert re.search(r"^Pages:\s+2$", metadata, re.MULTILINE)
+    links = subprocess.check_output(["pdfinfo", "-url", str(pdf)], text=True)
+    assert data["application_header_badge"]["credly_url"] in links
     text = subprocess.check_output(["pdftotext", "-raw", str(pdf), "-"], text=True)
     first, second = text.split("\f")[:2]
     assert "Software Engineering | Verification & Testing" in first

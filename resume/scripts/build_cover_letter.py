@@ -10,8 +10,10 @@ Usage:
 """
 
 import argparse
+import shutil
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import yaml
 from jinja2 import Environment, FileSystemLoader
@@ -69,7 +71,7 @@ def _run_pandoc(args: list) -> tuple:
 def _to_docx(md_path: Path, docx_path: Path) -> bool:
     ok, err = _run_pandoc([
         str(md_path), "-f", "markdown", "-t", "docx",
-        "--standalone", "-o", str(docx_path),
+        "--standalone", f"--resource-path={docx_path.parent}", "-o", str(docx_path),
     ])
     if not ok:
         print(f"  [WARN] DOCX failed: {err}")
@@ -80,7 +82,7 @@ def _to_pdf(md_path: Path, pdf_path: Path) -> bool:
     for engine in ["weasyprint", "wkhtmltopdf", "pdflatex", "xelatex", "lualatex"]:
         ok, _ = _run_pandoc([
             str(md_path), "-f", "markdown", "--standalone",
-            f"--pdf-engine={engine}", "-o", str(pdf_path),
+            f"--resource-path={pdf_path.parent}", f"--pdf-engine={engine}", "-o", str(pdf_path),
         ])
         if ok:
             return True
@@ -179,6 +181,7 @@ def main():
             lab_background="",
             data_systems_background="",
             closer=snippets["internship_closer"],
+            header_badge=resume_data.get("application_header_badge"),
         )
 
     env = Environment(
@@ -198,14 +201,25 @@ def main():
     docx_path = OUTPUT_DIR / f"{stem}.docx"
     pdf_path = OUTPUT_DIR / f"{stem}.pdf"
 
+    badge = ctx.get("header_badge")
+    if badge:
+        badge_path = OUTPUT_DIR / "icons" / badge["badge_icon"]
+        badge_path.parent.mkdir(exist_ok=True)
+        shutil.copy2(TEMPLATES_DIR / "icons" / badge["badge_icon"], badge_path)
+
     md_path.write_text(md_text, encoding="utf-8")
     print(f"[OK] Markdown  → {md_path.relative_to(ROOT)}")
 
     if not args.md_only:
-        if _to_docx(md_path, docx_path):
-            print(f"[OK] DOCX      → {docx_path.relative_to(ROOT)}")
-        if _to_pdf(md_path, pdf_path):
-            print(f"[OK] PDF       → {pdf_path.relative_to(ROOT)}")
+        with TemporaryDirectory() as temporary_dir:
+            source = md_path
+            if badge:
+                source = Path(temporary_dir) / md_path.name
+                source.write_text(template.render(**ctx, pandoc=True), encoding="utf-8")
+            if _to_docx(source, docx_path):
+                print(f"  [OK] DOCX      → {docx_path.relative_to(ROOT)}")
+            if _to_pdf(source, pdf_path):
+                print(f"  [OK] PDF       → {pdf_path.relative_to(ROOT)}")
 
     print(f"\nDone. Cover letter → {args.company} / {args.role}")
 

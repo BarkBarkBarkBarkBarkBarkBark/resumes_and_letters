@@ -125,6 +125,9 @@ def public_evidence(projects: list) -> dict:
 
 def apply_profile(data: dict, profile: dict) -> dict:
     result = copy.deepcopy(data)
+    application_badge = result.pop("application_header_badge", None)
+    if profile.get("include_application_header_badge") and application_badge:
+        result["header_badge"] = application_badge
     prefer = profile.get("prefer_tags", [])
     deprioritize = profile.get("deprioritize_tags", [])
     max_bullets = profile.get("max_bullets_per_role", 99)
@@ -339,7 +342,11 @@ def build_resume(data: dict, profile: dict, stem: str, output_dir: Path = OUTPUT
         icons.mkdir(exist_ok=True)
         for name in ("github.png", "linkedin.png"):
             shutil.copy2(TEMPLATES_DIR / "icons" / name, icons / name)
-        if any(cert.get("badge_url") for cert in filtered["certifications"]):
+        badge = filtered.get("header_badge")
+        if badge:
+            icon = badge["badge_icon"]
+            shutil.copy2(TEMPLATES_DIR / "icons" / icon, icons / icon)
+        elif any(cert.get("badge_url") for cert in filtered["certifications"]):
             shutil.copy2(TEMPLATES_DIR / "icons" / "ucd_python_badge.png", icons / "ucd_python_badge.png")
         if not to_docx(md_path, folder / f"{stem}.docx"):
             raise RuntimeError("DOCX build failed.")

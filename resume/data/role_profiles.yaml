@@ -39,6 +39,7 @@ software_engineering_verification:
     - Languages & Platforms
     - Testing & Delivery
     - Neural Data & Acquisition
+  include_application_header_badge: true
   cover_letter_variant: software_engineering
 
 catalystneuro:

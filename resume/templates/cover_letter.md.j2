@@ -7,12 +7,27 @@
       opener, research_background, data_systems_background,
       lab_background, closer
     ============================================================ -#}
+{% if header_badge %}
+{% if pandoc %}
+[![UC Davis Python data-analysis badge](icons/{{ header_badge.badge_icon }}){width=0.83in}]({{ header_badge.credly_url }})
+{% else %}
+<a href="{{ header_badge.credly_url }}"><img src="icons/{{ header_badge.badge_icon }}" alt="UC Davis Python data-analysis badge" width="80"></a>
+{% endif %}
+
+**{{ name }}**
+
+[{{ contact.email }}](mailto:{{ contact.email }}) | {{ contact.phone }} | {{ contact.location }}{% if contact.github %} | [GitHub]({{ contact.github }}){% endif %}{{ '\n' }}
+
+**{{ role }} — {{ company }}**
+
+{% else %}
 {{ name }}
 
 {{ contact.email }} | {{ contact.phone }} | {{ contact.location }}{% if contact.github %} | {{ contact.github }}{% endif %}
 
 Application: {{ role }} — {{ company }}
 
+{% endif %}
 {{ opener | trim }}
 
 {% if research_background | trim %}
