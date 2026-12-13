@@ -10,9 +10,10 @@ Usage:
 """
 
 import argparse
+import shutil
 import subprocess
-import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import yaml
 from jinja2 import Environment, FileSystemLoader
@@ -70,7 +71,7 @@ def _run_pandoc(args: list) -> tuple:
 def _to_docx(md_path: Path, docx_path: Path) -> bool:
     ok, err = _run_pandoc([
         str(md_path), "-f", "markdown", "-t", "docx",
-        "--standalone", "-o", str(docx_path),
+        "--standalone", f"--resource-path={docx_path.parent}", "-o", str(docx_path),
     ])
     if not ok:
         print(f"  [WARN] DOCX failed: {err}")
@@ -81,7 +82,7 @@ def _to_pdf(md_path: Path, pdf_path: Path) -> bool:
     for engine in ["weasyprint", "wkhtmltopdf", "pdflatex", "xelatex", "lualatex"]:
         ok, _ = _run_pandoc([
             str(md_path), "-f", "markdown", "--standalone",
-            f"--pdf-engine={engine}", "-o", str(pdf_path),
+            f"--resource-path={pdf_path.parent}", f"--pdf-engine={engine}", "-o", str(pdf_path),
         ])
         if ok:
             return True
@@ -105,6 +106,12 @@ def main():
     parser.add_argument(
         "--profile", default=None,
         help="Role profile key (controls opener selection). Default: target_metadata.default_profile",
+    )
+    parser.add_argument("--variant", help="Summer 2027 internship letter variant.")
+    parser.add_argument("--company-focus", help="Phrase describing the work that interests you.")
+    parser.add_argument(
+        "--project", action="append",
+        help="Select a project paragraph for an internship letter. Repeat to set the order.",
     )
     parser.add_argument(
         "--output", default=None,
@@ -151,6 +158,32 @@ def main():
         ctx["research_background"] = ""
         ctx["projects_background"] = ""
 
+    variants = snippets.get("internship_variants", {})
+    variant_key = args.variant or profile.get("cover_letter_variant")
+    if not variant_key and (args.company_focus or args.project):
+        parser.error("--company-focus and --project require an internship variant")
+    if variant_key:
+        if variant_key not in variants:
+            parser.error(f"Unknown internship variant: {variant_key}. Available: {', '.join(variants)}")
+        variant = variants[variant_key]
+        projects = snippets["internship_projects"]
+        selected = args.project or variant["projects"]
+        for key in selected:
+            if key not in projects:
+                parser.error(f"Unknown internship project: {key}. Available: {', '.join(projects)}")
+        ctx.update(
+            opener=variant["opener"].format(
+                company=args.company, role=args.role,
+                company_focus=args.company_focus or "[specific team, product, or engineering problem]",
+            ),
+            research_background="",
+            projects_background="\n\n".join(projects[key].strip() for key in selected),
+            lab_background="",
+            data_systems_background="",
+            closer=snippets["internship_closer"],
+            header_badge=resume_data.get("application_header_badge"),
+        )
+
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES_DIR)),
         trim_blocks=True,
@@ -162,18 +195,31 @@ def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
     name = resume_data["personal"]["name"]
     stem = args.output or get_output_stem(name, args.company, args.role)
+    if variant_key and not args.output:
+        stem = f"{stem}_{variant_key}"
     md_path = OUTPUT_DIR / f"{stem}.md"
     docx_path = OUTPUT_DIR / f"{stem}.docx"
     pdf_path = OUTPUT_DIR / f"{stem}.pdf"
+
+    badge = ctx.get("header_badge")
+    if badge:
+        badge_path = OUTPUT_DIR / "icons" / badge["badge_icon"]
+        badge_path.parent.mkdir(exist_ok=True)
+        shutil.copy2(TEMPLATES_DIR / "icons" / badge["badge_icon"], badge_path)
 
     md_path.write_text(md_text, encoding="utf-8")
     print(f"[OK] Markdown  → {md_path.relative_to(ROOT)}")
 
     if not args.md_only:
-        if _to_docx(md_path, docx_path):
-            print(f"[OK] DOCX      → {docx_path.relative_to(ROOT)}")
-        if _to_pdf(md_path, pdf_path):
-            print(f"[OK] PDF       → {pdf_path.relative_to(ROOT)}")
+        with TemporaryDirectory() as temporary_dir:
+            source = md_path
+            if badge:
+                source = Path(temporary_dir) / md_path.name
+                source.write_text(template.render(**ctx, pandoc=True), encoding="utf-8")
+            if _to_docx(source, docx_path):
+                print(f"  [OK] DOCX      → {docx_path.relative_to(ROOT)}")
+            if _to_pdf(source, pdf_path):
+                print(f"  [OK] PDF       → {pdf_path.relative_to(ROOT)}")
 
     print(f"\nDone. Cover letter → {args.company} / {args.role}")
 

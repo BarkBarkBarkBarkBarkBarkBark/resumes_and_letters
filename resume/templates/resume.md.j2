@@ -10,9 +10,13 @@
 {% if output_format == 'latex' %}
 {% if resume.compact %}\CompactResume
 {% endif %}
+{% if resume.header_badge %}
+\BeginResumeHeader[1.12]{ {{- resume.header_badge.credly_url | latex_escape -}} }{ {{- resume.header_badge.badge_icon -}} }
+{% else %}
 {% for cert in resume.certifications if cert.badge_url and cert.credly_url %}
 \BeginResumeHeader{ {{- cert.credly_url | latex_escape -}} }{ucd_python_badge.png}
 {% endfor %}
+{% endif %}
 \ResumeName{ {{- resume.personal.name | latex_escape -}} }
 {% if resume.engineering_focus %}
 \ContactLine{ {{- resume.personal.headline | latex_escape -}} }
@@ -20,9 +24,13 @@
 {% endif %}
 \ContactLine{\href{mailto:{{ c.email | latex_escape }}}{ {{- c.email | latex_escape -}} } | {{ c.phone | default('') | latex_escape }} | {{ c.location | default('') | latex_escape -}} }
 {% if c.github %}\ProfileLink{github.png}{ {{- c.github | latex_escape -}} }{GitHub} · {% endif %}{% if c.linkedin %}\ProfileLink{linkedin.png}{ {{- c.linkedin | latex_escape -}} }{LinkedIn} · {% endif %}[Portfolio](https://barkbarkbarkbarkbarkbarkbark.github.io/resumes_and_letters/)
+{% if resume.header_badge %}
+\EndResumeHeader
+{% else %}
 {% for cert in resume.certifications if cert.badge_url and cert.credly_url %}
 \EndResumeHeader
 {% endfor %}
+{% endif %}
 {% else %}
 # {{ resume.personal.name }}
 

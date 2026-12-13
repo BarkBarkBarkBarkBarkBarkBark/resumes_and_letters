@@ -19,6 +19,13 @@ personal:
 
 # Multiple summary variants — the active one is selected by role profile.
 summary:
+  software_engineering_verification: >
+    UC Davis Biomedical Engineering M.S. student developing, testing, and
+    deploying software for real-time electrophysiology and Linux appliances.
+    Experience spans C++ signal processing, Python data-integrity checks,
+    TypeScript interfaces, performance profiling, and automated delivery.
+    Seeking a Summer 2027 engineering internship.
+
   neuroengineering: >
     Biomedical Engineering M.S. student at UC Davis developing Python tools for
     neuroscience data acquisition, conversion, and validation. I work with human
@@ -96,6 +103,14 @@ skills:
       - text: Git, Linux, Docker, AWS; Codex-assisted development, profiling, regression tests
       - text: Microsoft 365 administration; SQL and PostgreSQL
     tags: [technical, it]
+
+  - category: Languages & Platforms
+    items:
+      - text: Python, TypeScript, C++, Linux, Git, Docker, Raspberry Pi (ARM64)
+
+  - category: Testing & Delivery
+    items:
+      - text: Automated regression testing, software verification, performance profiling and benchmarking, data integrity, GitHub Actions, container publishing, deployment automation
 
 # Each bullet has a text field and tags for role-profile filtering.
 # The build script scores bullets by tag overlap with the active profile,
@@ -283,7 +298,8 @@ professional_development:
     gpa: "4.0"
 
 certifications:
-  - name: "Data Analysis with Matplotlib, Pandas, and Scikit-Learn Python Libraries"
+  - &ucd_python_badge
+    name: "Data Analysis with Matplotlib, Pandas, and Scikit-Learn Python Libraries"
     issuer: UC Davis Continuing and Professional Education
     date: "2025-09-18"
     badge_url: assets/ucdavis_python_badge.png
@@ -293,6 +309,8 @@ certifications:
   - name: Biomedical Research; Research Administration; GCP Social and Behavioral Research
     issuer: CITI Program
     date: ""
+
+application_header_badge: *ucd_python_badge
 
 # Standalone projects separate from work/volunteer roles.
 # Add entries here as the pipeline grows.
@@ -437,6 +455,75 @@ projects:
       - label: Acquisition implementation
         url: https://github.com/BarkBarkBarkBarkBarkBarkBark/dhn_client/tree/c4b0420a2f43aaca2367a7034a5deef7019528ee/src/darkhorse_neuralynx
     tags: [neuroengineering, data_acquisition]
+
+  - id: neuroview
+    name: NeuroView (RHX Sweep) | Real-Time Neural Visualization
+    dates: 2026
+    include_by_default: false
+    bullets:
+      - text: >
+          Developed a C++ Open Ephys plugin that receives streaming multielectrode
+          voltage, detects extracellular spikes, and displays estimated source
+          positions on a live probe map.
+      - text: >
+          Used a bounded queue to move signal processing off the acquisition
+          callback and separated rendering from analysis. Instrumented callback
+          budget, queue drops, and event-to-display delay to evaluate whether the
+          pipeline keeps pace with incoming blocks.
+      - text: >
+          Used synthetic fixtures to check localization and handoff behavior.
+          The proposed clinical use is adjunctive intraoperative visualization
+          of recent activity in probe coordinates. Clinical validation is planned.
+
+  - id: hosaka_terminal
+    name: Hosaka | Terminal Interface Performance
+    dates: 2026
+    include_by_default: false
+    bullets:
+      - text: >
+          Developed a TypeScript terminal interface for Hosaka, a Linux and
+          Raspberry Pi application with a Python native console.
+      - text: >
+          Profiled a listing of seven records that took approximately 70 seconds
+          before the fix and traced the delay to repeated schema validation.
+          Added content-based caching and regression checks for changed or
+          invalid schemas.
+
+  - id: talkbox
+    name: Talkbox | Container Delivery for Raspberry Pi
+    dates: 2026
+    include_by_default: false
+    bullets:
+      - text: >
+          Automated Docker image builds and publishing for backend and frontend
+          services with GitHub Actions and Buildx, targeting Linux AMD64 and
+          ARM64 in GitHub Container Registry.
+      - text: >
+          Developed a Raspberry Pi updater that pulls published images or builds
+          them locally, relaunches services with Docker Compose, and verifies
+          backend and frontend proxy health.
+      - text: >
+          Covered update modes and failed builds or health checks with shell
+          regression tests. The image workflow publishes independently of
+          the test suite.
+    evidence_ids: [talkbox-appliance-delivery]
+
+  - id: neural_data_verification
+    name: Neural Data Formats and Integrity
+    dates: 2026
+    include_by_default: false
+    bullets:
+      - text: >
+          Adapted a Neo-backed SpikeInterface MED reader to skip malformed parity
+          channels before header parsing, leaving source recordings intact.
+      - text: >
+          Developed Neuralynx metadata repair utilities for sample-count
+          inconsistencies and missing recording-end fields that blocked conversion.
+      - text: >
+          Compared Neuralynx CSC and DarkHorse MED amplitudes over 20 million
+          samples from one channel (625 s at 32 kHz). The maximum difference was
+          0.5 µV, with exact agreement after whole-microvolt source rounding.
+    evidence_ids: [med-adapter, neuralynx-repair]
 
 site:
   intro_blurb: >

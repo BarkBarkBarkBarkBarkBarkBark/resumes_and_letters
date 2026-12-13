@@ -40,9 +40,9 @@
 
 % Header layout commands
 \newcommand{\ResumeName}[1]{\par\noindent{\sffamily\bfseries\fontsize{23pt}{27pt}\selectfont #1}\par}
-\newcommand{\BeginResumeHeader}[2]{%
+\newcommand{\BeginResumeHeader}[3][0.85]{%
   \noindent\begin{minipage}[t]{0.08\linewidth}\vspace{0pt}%
-  \href{#1}{\includegraphics[width=0.85\linewidth]{icons/#2}}%
+  \href{#2}{\includegraphics[width=#1\linewidth]{icons/#3}}%
   \end{minipage}\hfill\begin{minipage}[t]{0.90\linewidth}\vspace{0pt}%
 }
 \newcommand{\EndResumeHeader}{\end{minipage}\par}
