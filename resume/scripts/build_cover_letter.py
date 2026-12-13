@@ -11,7 +11,6 @@ Usage:
 
 import argparse
 import subprocess
-import sys
 from pathlib import Path
 
 import yaml
@@ -106,6 +105,12 @@ def main():
         "--profile", default=None,
         help="Role profile key (controls opener selection). Default: target_metadata.default_profile",
     )
+    parser.add_argument("--variant", help="Summer 2027 internship letter variant.")
+    parser.add_argument("--company-focus", help="Phrase describing the work that interests you.")
+    parser.add_argument(
+        "--project", action="append",
+        help="Select a project paragraph for an internship letter. Repeat to set the order.",
+    )
     parser.add_argument(
         "--output", default=None,
         help="Output filename stem without extension (default: auto-generated)",
@@ -151,6 +156,31 @@ def main():
         ctx["research_background"] = ""
         ctx["projects_background"] = ""
 
+    variants = snippets.get("internship_variants", {})
+    variant_key = args.variant or profile.get("cover_letter_variant")
+    if not variant_key and (args.company_focus or args.project):
+        parser.error("--company-focus and --project require an internship variant")
+    if variant_key:
+        if variant_key not in variants:
+            parser.error(f"Unknown internship variant: {variant_key}. Available: {', '.join(variants)}")
+        variant = variants[variant_key]
+        projects = snippets["internship_projects"]
+        selected = args.project or variant["projects"]
+        for key in selected:
+            if key not in projects:
+                parser.error(f"Unknown internship project: {key}. Available: {', '.join(projects)}")
+        ctx.update(
+            opener=variant["opener"].format(
+                company=args.company, role=args.role,
+                company_focus=args.company_focus or "[specific team, product, or engineering problem]",
+            ),
+            research_background="",
+            projects_background="\n\n".join(projects[key].strip() for key in selected),
+            lab_background="",
+            data_systems_background="",
+            closer=snippets["internship_closer"],
+        )
+
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES_DIR)),
         trim_blocks=True,
@@ -162,6 +192,8 @@ def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
     name = resume_data["personal"]["name"]
     stem = args.output or get_output_stem(name, args.company, args.role)
+    if variant_key and not args.output:
+        stem = f"{stem}_{variant_key}"
     md_path = OUTPUT_DIR / f"{stem}.md"
     docx_path = OUTPUT_DIR / f"{stem}.docx"
     pdf_path = OUTPUT_DIR / f"{stem}.pdf"

@@ -198,6 +198,11 @@ def apply_profile(data: dict, profile: dict) -> dict:
     if order:
         projects = {project["id"]: project for project in result.get("projects", [])}
         result["projects"] = [projects[key] for key in order]
+    else:
+        result["projects"] = [
+            project for project in result.get("projects", [])
+            if project.get("include_by_default", True)
+        ]
     result["compact"] = profile.get("compact", False)
     result["engineering_focus"] = profile.get("engineering_focus", False)
     result["evidence_records"] = public_evidence(

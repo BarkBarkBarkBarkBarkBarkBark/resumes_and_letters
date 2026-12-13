@@ -38,6 +38,79 @@ records:
     verified_result: Owner introduced content-based caching and regression tests to avoid redundant validation while preserving checks for changed or invalid schemas.
     limitations: Approximate pre-fix timing and test behavior are owner-reported from the supplied revision brief. No public source revision, timing logs, or independently rerun regression results are published; no post-fix duration or measured speedup is inferred.
 
+  neuroview-native:
+    public: false
+    maturity: Prototype
+    revision: 49d5db434ffb0456cbb2ff27fd6dbfe8bfc7b911
+    sources:
+      - path: open-ephys/Sweep/SweepProcessor.cpp
+        location: updateSettings, process, worker drain, diagnostics
+      - path: open-ephys/Sweep/SpikeCore.c
+        location: geometry-dependent localization from neighboring contacts
+      - path: open-ephys/Sweep/SweepCanvas.cpp
+        location: live probe map and recent localized dots
+      - path: open-ephys/Sweep/SpikeCoreTest.c
+        location: synthetic detector and localization fixtures
+      - path: docs/or-validation-plan.md
+        location: intended clinical use and proposed acceptance limits
+    verification: Inspected committed implementation and current local changes on 2026-12-13.
+    measurement_definition: Callback utilization relative to the input block period, queue occupancy and drops, and event-to-display delay are instrumented.
+    test_conditions: Native test fixtures exercise signal processing and bounded handoff. Local tracking and replay additions extend beyond the pinned revision.
+    verified_result: RHX Sweep accepts multichannel Open Ephys input and shows recent spike estimates in probe coordinates.
+    limitations: Clinical intended use is proposed. Clinical acceptance limits, anatomy and motion interpretations, physical acquisition performance, and clinical validation are open. No benchmark number is asserted in the CV.
+
+  hosaka-terminal-source:
+    repository: BarkBarkBarkBarkBarkBarkBark/Hosaka
+    revision: 60ad48c59d5c61e604ae51db5aef94fe2a02d12f
+    public: false
+    maturity: Implemented
+    sources:
+      - path: frontend/src/components/TuiTerminal.tsx
+        location: TypeScript xterm client
+      - path: hosaka/tui/terminal.py
+        location: Python native setup console
+      - path: tests/test_hosaka_tui.py
+        location: Native prompt regression
+    verification: Reviewed the local Hosaka source and historical TypeScript shell in the field-terminal repository.
+    measurement_definition: The seven-record listing is a separate owner-reported pre-fix observation.
+    test_conditions: Current checked source includes a TypeScript browser terminal and Python native console. The historical profiling logs, cache implementation, and related tests were unavailable for this review.
+    verified_result: TypeScript terminal client and native Linux/Raspberry Pi path are present. The profiling and cache regression account is recorded in hosaka-debugging.
+    limitations: The seven-record listing cannot be attributed to a specific revision, runtime, hardware, or language. A post-fix duration is unavailable.
+
+  talkbox-appliance-delivery:
+    repository: BarkBarkBarkBarkBarkBarkBark/talkbox
+    revision: 079fb0cdf278d75c839dc9b6037bb7215af1997a
+    public: true
+    maturity: Implemented
+    sources:
+      - path: .github/workflows/images.yml
+        location: Active backend/frontend Buildx matrix and GHCR publication
+      - path: talkbox
+        location: cmd_update and wait_for_health
+      - path: app/docker-compose.yml
+        location: Container health checks and startup dependencies
+      - path: tests/test-update.sh
+        location: Mocked image/source updates and failure cases
+    verification: "Inspected the upstream main revision, verified successful GitHub Actions run 38628618201, and ran the mocked updater checks and 15 frontend unit tests on 2026-12-13."
+    measurement_definition: Multi-architecture container delivery and updater regression behavior.
+    test_conditions: GitHub Actions publishes on matching main pushes or manual dispatch. Shell tests mock Git, Docker, and HTTP checks.
+    verified_result: AMD64 and ARM64 images publish to GHCR. The updater supports pulled or locally built images, waits for Compose health, and probes the backend and frontend API proxy.
+    limitations: "Publication runs without a test gate. The legacy app/.github/workflows/deploy.yml is nested outside the repository-root Actions directory. No physical Raspberry Pi rollout was rerun for this review."
+
+  summer-2027-signal-fidelity:
+    repository: BarkBarkBarkBarkBarkBarkBark/DHN_validation
+    revision: 496c2326f000037698f7b92b4b3a4139c3a70d13
+    public: false
+    maturity: Validated
+    sources:
+      - path: sort_med/evidence/8_7_filetype_comparison.ipynb
+        location: Code cells 0–2 and saved outputs
+    verification: Original comparison code and saved results inspected. Raw recording data was unavailable for a rerun.
+    measurement_definition: CSC-to-MED maximum absolute amplitude difference and exact agreement after rounding the CSC source to whole microvolts.
+    test_conditions: First 20 million samples from a single channel at 32 kHz, or 625 seconds.
+    verified_result: 0.5 µV maximum absolute difference before rounding and zero mismatches after rounding.
+    limitations: The saved sample comparison covers one channel. The separately reported 99.35% spike-timing preservation across eight channels has no corroborating aggregate output in the inspected material and is omitted from this profile. Neuralynx repair scope is owner-reported. Intan clock fitting was inspected in private validate_timing.py, with hardware timing and accuracy left unclaimed.
+
   intan-workflow:
     repository: BarkBarkBarkBarkBarkBarkBark/zlab_sorting_script
     revision: 3ff216ac593166687ae2260ccb705ea1322cf9f1

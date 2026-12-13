@@ -161,3 +161,29 @@ builds into `_site`, checks the freshly built PDFs using `PORTFOLIO_DIR`, and
 publishes that exact directory. CI supplies the source commit; local
 working-tree builds leave it empty. Local generation does not deploy the site.
 Set **Settings > Pages > Source > GitHub Actions** for publication.
+
+## Summer 2027 engineering applications
+
+Build the reusable two-page CV from the canonical YAML.
+
+```bash
+python resume/scripts/build_resume.py --profile software_engineering_verification --output marco_del_fava_summer_2027_cv
+```
+
+Generate a Markdown cover-letter skeleton with `software_engineering`,
+`verification_test`, or `neurotechnology` as the variant. Supply the exact
+posting title in `--role` and a phrase about the team or product in
+`--company-focus`. Omit the focus to leave a placeholder. To change the body,
+repeat `--project` with any of `talkbox`, `hosaka`, `neural_data`, and
+`neuroview` in the desired order.
+
+```bash
+python resume/scripts/build_cover_letter.py --variant verification_test \
+  --company "[Company]" --role "[Role]" --md-only --output verification_test_skeleton
+```
+
+The CV and letters use the project scope documented in
+[`evidence_inventory.yaml`](resume/data/evidence_inventory.yaml). For a
+verification role, emphasize the recorded signal comparison and updater failure
+cases. For neurotechnology, lead with the real-time display and acquisition
+work. For software engineering, lead with profiling or container delivery.

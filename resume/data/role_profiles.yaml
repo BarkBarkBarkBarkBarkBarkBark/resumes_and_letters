@@ -18,6 +18,29 @@
 # cover_letter_opener — which opener snippet to pull from cover_letter_snippets.yaml
 # ============================================================
 
+software_engineering_verification:
+  name: "Summer 2027 Software Engineering and Verification CV"
+  engineering_focus: true
+  headline: "Software Engineering | Verification & Testing"
+  summary_key: software_engineering_verification
+  include_volunteer: true
+  include_supporting_volunteer: false
+  include_coursework: false
+  include_certifications: false
+  max_bullets_per_additional_role: 2
+  additional_prefer_tags: [engineering_support]
+  max_bullets_per_research_role: 2
+  max_bullets_per_project: 3
+  max_skills_per_category: 1
+  project_order: [neuroview, hosaka_terminal, talkbox, neural_data_verification, intan]
+  page_break_before_project: talkbox
+  prefer_tags: [technical, data_acquisition, neuroengineering]
+  skill_categories:
+    - Languages & Platforms
+    - Testing & Delivery
+    - Neural Data & Acquisition
+  cover_letter_variant: software_engineering
+
 catalystneuro:
   name: "CatalystNeuro Research Software Engineer Application CV"
   engineering_focus: true

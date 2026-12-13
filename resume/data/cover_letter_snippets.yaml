@@ -6,8 +6,59 @@
 # filled at build time by --role and --company CLI arguments.
 # ============================================================
 
-# ── Openers ──────────────────────────────────────────────────────────────────
-# One opener per role profile. Selected via profile.cover_letter_opener.
+# Internship skeletons share evidence paragraphs so a company change only needs
+# a new opening and, when useful, a different project selection.
+internship_variants:
+  software_engineering:
+    opener: >
+      I am applying for the {role} position at {company} for Summer 2027.
+      As a UC Davis Biomedical Engineering M.S. student, I develop and deploy
+      software for electrophysiology and Linux appliances. I am interested in
+      {company_focus}.
+    projects: [talkbox, hosaka]
+  verification_test:
+    opener: >
+      I am applying for the {role} position at {company} for Summer 2027.
+      At UC Davis, my biomedical engineering work involves defining what
+      software should preserve, designing checks, and investigating failures.
+      I am interested in {company_focus}.
+    projects: [neural_data, talkbox]
+  neurotechnology:
+    opener: >
+      I am applying for the {role} position at {company} for Summer 2027.
+      I study biomedical engineering at UC Davis and build software for
+      intracranial electrophysiology. I am interested in {company_focus}.
+    projects: [neuroview, neural_data]
+
+internship_projects:
+  talkbox: >
+    On Talkbox, I automated multi-architecture Docker image publishing with
+    GitHub Actions and built a Raspberry Pi update path with Compose and
+    backend and proxy health checks. The updater's regression tests exercise
+    source and image updates and failed builds or health checks.
+  hosaka: >
+    While profiling Hosaka, I traced a seven-record listing that took about
+    70 seconds before the fix to repeated schema validation. I used
+    content-based caching and regression tests to retain validation for
+    changed or invalid schemas.
+  neural_data: >
+    I adapted a Neo-backed SpikeInterface MED reader to handle malformed
+    channel metadata and built Neuralynx metadata repair utilities. In a
+    20-million-sample comparison on one 32 kHz channel, I measured a maximum
+    CSC-to-MED amplitude difference of 0.5 µV and exact agreement after
+    whole-microvolt source rounding.
+  neuroview: >
+    I developed a C++ Open Ephys plugin that takes streaming multielectrode
+    voltage and displays recent spike location estimates in probe coordinates.
+    I separated acquisition, analysis, and rendering and instrumented the
+    callback and event-to-display path. The prototype is being developed for
+    adjunctive intraoperative visualization, with clinical validation planned.
+
+internship_closer: >
+  I would welcome the chance to discuss how I could contribute to your team
+  this summer. Thank you for considering my application.
+
+# General openers are selected via profile.cover_letter_opener.
 opener:
   neuroengineering: >
     I am applying for the {role} position at {company}. I am a Biomedical
